@@ -1,0 +1,24 @@
+name: Publish TileDesk Premium TV 1.3.4
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/TileDesk-Premium-TV-1.3.4.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'rzlms/TileDesk-Premium-TV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file='distribution/TileDesk-Premium-TV-1.3.4.apk'
+          printf '%s  %s\n' 'ee1cc1d9c8679855e7ee3196c01893456919a6cbb2bb7a19d1647ae2fe22fd6d' "$file" | sha256sum -c -
+          if gh release view v1.3.4 --repo rzlms/TileDesk-Premium-TV >/dev/null 2>&1; then echo 'Release already exists; not replacing it.'; exit 0; fi
+          gh release create v1.3.4 "$file" --repo rzlms/TileDesk-Premium-TV --target "$GITHUB_SHA" --title 'TileDesk Premium TV 1.3.4' --latest --notes 'Independent glass, shadows, lighting and reflection; rounded and adjustable icon images; improved remote and clock controls; original gentle alarm; local-only Quran file/folder selection; opt-in root resize setting with restore. Same package and signature. Device verification pending.'
