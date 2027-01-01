@@ -1,0 +1,29 @@
+name: Publish signed TileDesk 1.3.3
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'distribution/TileDesk-Premium-TV-1.3.3.apk'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'rzlms/TileDesk-Premium-TV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and publish only the signed APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file='distribution/TileDesk-Premium-TV-1.3.3.apk'
+          printf '%s  %s\n' 'dd93b336075a97c4799d4fefd477b978125d72593f831adb1b1f5e42d02d2da6' "$file" | sha256sum -c -
+          if gh release view v1.3.3 --repo rzlms/TileDesk-Premium-TV >/dev/null 2>&1; then
+            echo 'Release exists; not replacing it.'
+            exit 0
+          fi
+          gh release create v1.3.3 "$file" --repo rzlms/TileDesk-Premium-TV --target "$GITHUB_SHA" --title 'TileDesk Premium TV 1.3.3' --latest --notes 'إصلاح رنين المنبّه: ملف نغمة محلي أصلي على مسار صوت الوسائط افتراضيًا، مع مسار المنبه البديل، مستوى صوت وزر اختبار وإيقاف. يمكن تسمية المنبه والعد والتذكير مثل وقت النوم. خدمة رنين محدودة 25 ثانية، وصلاحية المنبهات الدقيقة مطلوبة للخلفية. نفس التوقيع؛ اختبار السمع على Android TV الفعلي متبقٍ.'
