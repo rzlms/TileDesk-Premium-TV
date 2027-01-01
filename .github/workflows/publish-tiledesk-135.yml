@@ -1,0 +1,24 @@
+name: Publish TileDesk Premium TV 1.3.5
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/TileDesk-Premium-TV-1.3.5.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'rzlms/TileDesk-Premium-TV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file='distribution/TileDesk-Premium-TV-1.3.5.apk'
+          printf '%s  %s\n' 'ae0cebb4132fe812ed8abf2b4990eef18a8c8f2743f8afd36451d2aa45963310' "$file" | sha256sum -c -
+          if gh release view v1.3.5 --repo rzlms/TileDesk-Premium-TV >/dev/null 2>&1; then echo 'Release already exists; not replacing it.'; exit 0; fi
+          gh release create v1.3.5 "$file" --repo rzlms/TileDesk-Premium-TV --target "$GITHUB_SHA" --title 'TileDesk Premium TV 1.3.5' --latest --notes 'Includes 1.3.4 glass/clock/audio/local Quran. Long-press app tile offers split with launcher or a selected second app. Optional root-assisted system split request with confirmation, restore and platform-dependent fallback. Physical TV validation pending.'
