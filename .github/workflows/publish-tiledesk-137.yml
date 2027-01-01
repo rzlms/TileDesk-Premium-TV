@@ -1,0 +1,24 @@
+name: Publish TileDesk Premium TV 1.3.7
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/TileDesk-Premium-TV-1.3.7.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'rzlms/TileDesk-Premium-TV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file='distribution/TileDesk-Premium-TV-1.3.7.apk'
+          printf '%s  %s\n' '2d5fdc93716eb0c127045f618c8393b620f495b819e0e5db5063446db590bd25' "$file" | sha256sum -c -
+          if gh release view v1.3.7 --repo rzlms/TileDesk-Premium-TV >/dev/null 2>&1; then echo 'Release already exists; not replacing it.'; exit 0; fi
+          gh release create v1.3.7 "$file" --repo rzlms/TileDesk-Premium-TV --target "$GITHUB_SHA" --title 'TileDesk Premium TV 1.3.7' --latest --notes 'Original eight MP3Quran readers selectable; save individual surahs for offline, enable online for unsaved. Five visual setting choices with optional permission-based app-owned session amplitude and fallback. No mic recording. Physical TV verification pending.'
