@@ -1,0 +1,24 @@
+name: Publish TileDesk Premium TV 1.3.15
+on:
+  push:
+    branches: [main]
+    paths: ['distribution/TileDesk-Premium-TV-1.3.15.apk']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'rzlms/TileDesk-Premium-TV'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify and publish signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          file=distribution/TileDesk-Premium-TV-1.3.15.apk
+          printf '%s  %s\n' 'c648614c264813e23b0bbc91fa92238f8897b8d4f0ec6f4a880d10574c7477ea' "$file" | sha256sum -c -
+          if gh release view v1.3.15 --repo rzlms/TileDesk-Premium-TV >/dev/null 2>&1; then exit 0; fi
+          gh release create v1.3.15 "$file" --repo rzlms/TileDesk-Premium-TV --target "$GITHUB_SHA" --title 'TileDesk Premium TV 1.3.15' --latest --notes 'Replaces subscription-based series catalogue with public official TRT Drama Arabic and ATV Arabic YouTube links. Eight episode shortcuts and two official channel playlist links; no paid subscription needed for public videos, YouTube may show ads and availability varies by region. No media copied or ad bypass. All other launcher functionality retained; physical TV verification pending.'
